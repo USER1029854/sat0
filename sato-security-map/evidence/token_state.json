@@ -1,0 +1,13 @@
+{
+  "minter()": "0x0000f07d2b5f1ddf3244b8780f972f306efd2888",
+  "DEPLOYER()": "0xc1d3bdf90a3a61281d31e9ae25e1153fb488c3ec",
+  "RESTRICTIONS_FORBIDDEN()": true,
+  "GENESIS_BLOCK()": 25015094,
+  "GENESIS_HASH()": "0xdbb34f34f2f0968a3f5154ba2aafce6e7616625097492458276661a3a6ea79f4",
+  "totalSupply()": 15469878485433293681935440,
+  "decimals()": 18,
+  "name()": "sato",
+  "symbol()": "sato",
+  "balanceOf(HOOK)": 0,
+  "balanceOf(PoolManager)": 611097525438433274381490
+}

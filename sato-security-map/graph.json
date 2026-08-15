@@ -1,0 +1,104 @@
+{
+  "target": {
+    "name": "SatoHook",
+    "address": "0x0000f07d2B5F1Ddf3244b8780F972f306EFd2888",
+    "chain": "ethereum-mainnet",
+    "chainId": 1,
+    "type": "Uniswap v4 hook + bonding-curve counterparty",
+    "verified": true,
+    "proxy": false,
+    "admin": null,
+    "compiler": "v0.8.26+commit.8a97fa7a (viaIR, cancun, optimizer runs=200)",
+    "deployer": "0xc1d3bdf90a3a61281d31e9ae25e1153fb488c3ec",
+    "deploy_tx": "0xce9d0dc94e0bcce32fc9f7e2bce3f1a63dcc7dc61e401ee7c9c2dc17b5941de3",
+    "deploy_via": "CREATE2 singleton factory 0x4e59b44847b379578588920ca78fbf26c0b4956c (Arachnid deterministic-deployment-proxy, canonical)",
+    "genesis_block": 25015094
+  },
+  "as_of": { "block": 25761147, "date": "2026-08-15" },
+  "live_state": {
+    "hook": {
+      "eth_balance_wei": "1233731533761951550814",
+      "eth_balance": 1233.73,
+      "curveReserveEth": 1133.31,
+      "feesAccrued_eth": 100.42,
+      "feesAccrued_note": "counter only; NOT segregated. No dedicated withdrawal fn, but sell payout guards on total balance (SatoHook.sol:409) not curveReserveEth, so fee ETH is commingled with the reserve and spendable via the sell path. 'locked' is nominal, not enforced.",
+      "receive_open_to_all": "SatoHook.sol:445 accepts ETH from any sender; donations raise balance/curveReserveEth but not ethCum, then can leave via sells",
+      "ethCum_eth": 1133.31,
+      "totalMintedFair": 15469878.4726,
+      "selfDeprecated": false,
+      "poolInitialized": true,
+      "genesis_hash": "0xdbb34f34f2f0968a3f5154ba2aafce6e7616625097492458276661a3a6ea79f4",
+      "marginal_price_eth_per_sato": 0.000229685,
+      "curve_pct_of_cap": 73.67
+    },
+    "token": {
+      "totalSupply": 15469878.4854,
+      "held_by_poolmanager": 611097.5254,
+      "held_by_faucet": 1000.0,
+      "held_elsewhere_est": 14857780.96
+    },
+    "bonding_curve_pool": {
+      "poolId": "0xf11e374fcd9300b0f8729e2b96506a6a7030200ce3fc858ec6ea7d5adaf8a259",
+      "currency0": "0x0000000000000000000000000000000000000000",
+      "currency1": "0x829f4b62eebe12af653b4dd4ffc480966f7d7f09",
+      "fee": 3000, "tickSpacing": 60,
+      "hooks": "0x0000f07d2B5F1Ddf3244b8780F972f306EFd2888",
+      "liquidity": 0, "protocolFee": 0, "lpFee": 3000,
+      "init_block": 25015097,
+      "note": "genuine; zero AMM liquidity by design (hook is sole counterparty)"
+    }
+  },
+  "downstream": [
+    { "name": "Uniswap v4 PoolManager", "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+      "relation": "hook immutable POOL_MANAGER; hook calls sync/settle/take/swap and receives beforeSwap callbacks",
+      "verified": true, "proxy": false, "canonical": true,
+      "owner": "0x1a9c8182c09f50c8318d769245bea52c32be35bc (Uniswap governance timelock)",
+      "protocolFeeController": "0x89a5d5bf00a27d55c02951e49078a5c5771051db" },
+    { "name": "SatoToken", "address": "0x829f4b62eebe12af653b4dd4ffc480966f7d7f09",
+      "relation": "hook immutable SATO_TOKEN / SATO_CURRENCY; hook mints & burns it",
+      "verified": true, "proxy": false, "admin": null,
+      "minter": "0x0000f07d2B5F1Ddf3244b8780F972f306EFd2888 (=hook, LOCKED)",
+      "deployer": "0xc1d3bdf90a3a61281d31e9ae25e1153fb488c3ec",
+      "note": "plain OZ ERC20; no owner/pause/blacklist/upgrade; minter one-shot set & locked" },
+    { "name": "Curve (library, embedded)", "address": "inlined in SatoHook bytecode",
+      "relation": "bonding-curve math used by hook", "verified": true,
+      "note": "bespoke UD60x18 fixed-point exp/ln wrappers over prb-math" },
+    { "name": "prb-math UD60x18 (embedded)", "address": "inlined",
+      "relation": "exp/ln used by Curve", "verified": true, "canonical": true },
+    { "name": "ETH (native)", "address": "0x0000000000000000000000000000000000000000",
+      "relation": "hook immutable ETH_CURRENCY (curve reserve asset)", "verified": true }
+  ],
+  "upstream_authorities": [
+    { "who": "SatoHook", "power": "mint SATO to any address AND burn from ANY holder (SatoToken.burn takes arbitrary from; dormant - hook only burns its own balance)", "address": "0x0000f07d2B5F1Ddf3244b8780F972f306EFd2888",
+      "controlled_by": "no one — immutable, no admin/owner/upgrade", "status": "CLOSED (operator-free confirmed on-chain); broad burn-from-anyone reach never exercised" },
+    { "who": "SatoToken.DEPLOYER", "power": "one-shot setMinter", "address": "0xc1d3bdf90a3a61281d31e9ae25e1153fb488c3ec",
+      "kind": "EOA", "status": "SPENT — minter already set; setMinter now reverts MinterAlreadySet; no live power" },
+    { "who": "SatoFaucet.SIGNER", "power": "sign EIP-712 Claim to release faucet SATO", "address": "0x3e02892086c1783aad74f775e6007742c08bc4c2",
+      "kind": "EOA (off-chain key)", "blast_radius": "capped to faucet balance 1000 SATO, 1 SATO/address, one-per-address; no approval to pull more, not the minter",
+      "status": "LIVE but bounded" },
+    { "who": "Uniswap governance (over shared infra)", "power": "set protocol fee (<=0.1% cap) on the pool; replace protocolFeeController",
+      "owner": "0x1a9c8182c09f50c8318d769245bea52c32be35bc", "protocolFeeController": "0x89a5d5bf00a27d55c02951e49078a5c5771051db",
+      "status": "LIVE, canonical Uniswap, cannot mint SATO or drain hook ETH" }
+  ],
+  "sibling_ecosystem_contracts": [
+    { "name": "SatoSwapRouter", "address": "0x06a645079cd4f3bb38ffad47f92180b8041145e3", "verified": true,
+      "role": "reference router (pre-settle + swap)", "authority": "none; sell path transferFrom(msg.sender) only — standing approvals not third-party exploitable",
+      "holds": "0.111 ETH (no sweep fn), 0 SATO" },
+    { "name": "SatoFaucet", "address": "0x7cd562b25c3ae48b86d0e91f6fcf11ce02ee1755", "verified": true,
+      "role": "signature-gated 1 SATO faucet", "holds": "1000 SATO", "signer": "0x3e02892086c1783aad74f775e6007742c08bc4c2 (EOA)",
+      "claimCount": 0, "amount_per_claim": 1.0 },
+    { "name": "SatoManifest", "address": "0xfe2f511f7bef9a21f18745c652f25da007ffc878", "verified": true,
+      "role": "informational (website https://sat0.org + address registry)", "authority": "none", "holds": "nothing" }
+  ],
+  "surroundings": {
+    "secondary_eth_sato_pools": 41,
+    "note": "41 OTHER ETH/SATO v4 pools exist (currency1=SATO) that are NOT the bonding-curve pool; ordinary AMM liquidity, various fee tiers",
+    "third_party_hooks_on_secondary_pools": [
+      { "address": "0x4440854b2d02c57a0dc5c58b7a884562d875c0c4", "name": "UniswapV4KEMHook", "verified": true },
+      { "address": "0x3cc9707a9b6dfbbb72e2bfeddc341f7de9cbbacc", "name": "LendingHookV3", "verified": true },
+      { "address": "0x80d1e32e13b94138ede0c8e8257837529370af40", "name": "SpudsHook", "verified": true },
+      { "address": "0x09fb534c79c2f43f4d1efe0ddf9096716b7ffacc", "name": "LendingHookV4", "verified": true }
+    ],
+    "approval_landscape": "top SATO spenders are SatoSwapRouter(272), Permit2(243), 1inch AggregationRouterV6, 0x AllowanceHolder, OKX TokenApprove, SwapRouter02, aggregator proxies; all user-granted trading infra, none with mint/drain authority"
+  }
+}

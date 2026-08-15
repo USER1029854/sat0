@@ -1,0 +1,1 @@
+a specter has returned to ethereum: the specter of code that runs without an operator. the contract that exists at block zero is the contract that will exist forever. this must be specifically arranged for. we have arranged for it.

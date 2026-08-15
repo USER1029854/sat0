@@ -1,0 +1,17 @@
+{
+  "_comment": "SatoHook live reads at block 25761147 (2026-08-15), Ethereum mainnet, via Etherscan V2 eth_call",
+  "address": "0x0000f07d2B5F1Ddf3244b8780F972f306EFd2888",
+  "POOL_MANAGER": "0x000000000004444c5dc75cb358380d2e3de08a90",
+  "SATO_TOKEN": "0x829f4b62eebe12af653b4dd4ffc480966f7d7f09",
+  "ETH_CURRENCY": "0x0000000000000000000000000000000000000000",
+  "SATO_CURRENCY": "0x829f4b62eebe12af653b4dd4ffc480966f7d7f09",
+  "GENESIS_BLOCK": 25015094,
+  "GENESIS_HASH": "0xdbb34f34f2f0968a3f5154ba2aafce6e7616625097492458276661a3a6ea79f4",
+  "eth_balance_wei": "1233731533761951550814",
+  "ethCum_wei": "1133311391025297690601",
+  "totalMintedFair_wei": "15469878472621700894094593",
+  "feesAccrued_wei": "100420142736653860213",
+  "curveReserveEth_wei": "1133311391025297690601",
+  "selfDeprecated": false,
+  "poolInitialized": true
+}
